@@ -7,7 +7,7 @@ configuration:
   analytics:
     provider: plausible
   locale: en-US
-  baseUrl: henryw03.github.io
+  baseUrl: henryw03.dev
   ignorePatterns:
     - private
     - templates
