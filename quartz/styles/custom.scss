@@ -1,3 +1,640 @@
 @use "./variables.scss" as *;
 
-// put your custom CSS here!
+// Monochrome theme: white (light, the default) or near-black, black/gray text,
+// IBM Plex Mono throughout.
+// Markup comes from quartz/components/frames/RadioFrame.tsx, which content, folder, tag
+// and 404 pages use via "template: radio" in quartz.config.yaml.
+//
+// The site is always light unless a page gets <html saved-theme="dark"> (the Quartz
+// darkmode toggle sets that); there is deliberately no prefers-color-scheme switch.
+
+// ---- palette -----------------------------------------------------------------------
+// Monochrome: links are near-black with a gray underline, the # markers mid-gray.
+.page[data-frame="radio"] {
+  --rx-ink: #0b0d10; // name, titles
+  --rx-text: #1b1f24; // body text
+  --rx-soft: #374151; // intro paragraph
+  --rx-muted: #5b6470; // dates, keys, nav (5.8:1)
+  --rx-dim: #66707a; // section links, tag brackets (4.9:1)
+  --rx-rule: #e1e6ec; // list rules, footer rule
+  --rx-quote: #c9d1da;
+  --rx-accent: #1b1f24; // links: near-black, with a gray underline
+  --rx-accent-hover: #000000; // darker on hover
+  --rx-underline: #9aa3ad; // link underlines
+  --rx-marker: #6b7280; // the # in section headers
+  --rx-tag-fg: #4b5563; // callsign tag text
+  --rx-tag-border: #c9ced6; // callsign tag outline
+  --rx-hover-bar: #9aa3ad; // neutral gray list bar on hover
+  --rx-code-bg: #f1f2f4;
+  --rx-code-fg: #1b1f24;
+}
+
+html[saved-theme="dark"] .page[data-frame="radio"] {
+  --rx-ink: #f3f5f8;
+  --rx-text: #d9dee5;
+  --rx-soft: #b4bcc7;
+  --rx-muted: #9aa4b2;
+  --rx-dim: #8b95a3;
+  --rx-rule: #26303c;
+  --rx-quote: #34404f;
+  --rx-accent: #e6e9ee;
+  --rx-accent-hover: #ffffff;
+  --rx-underline: #6b7280;
+  --rx-marker: #9aa4b2;
+  --rx-tag-fg: #c3c9d1;
+  --rx-tag-border: #3a414b;
+  --rx-hover-bar: #5b6675;
+  --rx-code-bg: #1a1d22;
+  --rx-code-fg: #e6e9ee;
+}
+
+html:root {
+  scrollbar-gutter: stable;
+}
+
+// ---- page shell --------------------------------------------------------------------
+.page[data-frame="radio"] {
+  max-width: 46rem; // ~70 characters of IBM Plex Mono, plus side padding
+  margin: 0 auto 4rem;
+  padding: 0 1.5rem;
+  color: var(--rx-text);
+  font-family: var(--bodyFont);
+  letter-spacing: -0.01em;
+
+  &,
+  & * {
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 1024px) {
+    margin-top: 3rem;
+  }
+
+  & > #quartz-body {
+    display: block;
+    padding: 0;
+    margin: 0;
+  }
+
+  .center.radio {
+    max-width: 100%;
+    min-width: 100%;
+    margin: 0;
+  }
+
+  // plain links: Quartz would draw a highlighted pill around internal ones
+  a,
+  a.internal {
+    font-weight: 400;
+    background: none;
+    padding: 0;
+    border-radius: 0;
+    line-height: inherit;
+    text-decoration: none;
+    color: var(--rx-muted);
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--rx-ink);
+    }
+  }
+
+  em {
+    font-style: italic;
+  }
+  strong {
+    font-weight: 600;
+  }
+
+  .center > hr,
+  .page-footer {
+    display: none;
+  }
+}
+
+// ---- header ------------------------------------------------------------------------
+.page[data-frame="radio"] header.rx-head {
+  display: block;
+  margin: 0 0 1.75rem;
+  gap: 0;
+
+  .rx-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .rx-id {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  a.rx-name {
+    margin-top: 1rem;
+    font-family: var(--headerFont);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 2.5rem;
+    letter-spacing: -0.025em;
+    color: var(--rx-ink);
+
+    &:hover {
+      color: var(--rx-accent);
+    }
+  }
+
+  .rx-callsign {
+    font-family: var(--codeFont);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rx-tag-fg);
+    border: 1px solid var(--rx-tag-border);
+    border-radius: 999px;
+    padding: 0 0.5rem;
+    line-height: 1.4rem;
+    white-space: nowrap;
+  }
+
+  .rx-path {
+    font-family: var(--codeFont);
+    font-size: 0.875rem;
+    color: var(--rx-muted);
+  }
+
+  nav.rx-nav {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  nav.rx-nav a {
+    font-family: var(--codeFont);
+    font-size: 0.875rem;
+    color: var(--rx-muted);
+
+    &:hover {
+      color: var(--rx-ink);
+    }
+  }
+}
+
+.page[data-frame="radio"] main.rx-main {
+  min-height: 60vh;
+  margin-top: 2.25rem;
+}
+
+// ---- home --------------------------------------------------------------------------
+.page[data-frame="radio"] .rx-home {
+  display: block;
+
+  .rx-intro {
+    margin-bottom: 0.75rem;
+
+    p {
+      font-size: 1rem;
+      line-height: 1.5rem;
+      color: var(--rx-soft);
+      margin: 0 0 0.75rem;
+    }
+  }
+
+  .rx-block {
+    margin-bottom: 2rem;
+  }
+
+  .rx-block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+
+    h2 {
+      font-family: var(--headerFont);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--rx-ink);
+      margin: 0;
+    }
+
+    .rx-marker {
+      color: var(--rx-marker);
+      font-weight: 400;
+    }
+
+    a.rx-block-link {
+      font-family: var(--codeFont);
+      font-size: 0.75rem;
+      color: var(--rx-dim);
+
+      &:hover {
+        color: var(--rx-ink);
+      }
+    }
+  }
+
+  ul.rx-status,
+  ul.rx-entries {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+
+    li {
+      margin: 0;
+      line-height: 1.7;
+      border-left: 1px solid var(--rx-rule);
+      padding: 0.25rem 0 0.25rem 0.75rem;
+      color: var(--rx-text);
+      transition: border-color 0.2s;
+    }
+  }
+
+  ul.rx-status {
+    gap: 0.3rem;
+
+    .rx-key {
+      font-family: var(--codeFont);
+      font-size: 0.8rem;
+      color: var(--rx-muted);
+
+      &::after {
+        content: " →";
+      }
+    }
+
+    a {
+      color: var(--rx-accent);
+      text-decoration: underline;
+      text-decoration-color: var(--rx-underline);
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: var(--rx-accent-hover);
+      }
+    }
+  }
+
+  ul.rx-entries {
+    gap: 0.5rem;
+
+    li {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+
+      &:hover {
+        border-left-color: var(--rx-hover-bar);
+      }
+    }
+
+    a.rx-entry-title {
+      color: var(--rx-text);
+    }
+
+    li:hover a.rx-entry-title {
+      color: var(--rx-ink);
+    }
+
+    .rx-entry-date {
+      font-family: var(--codeFont);
+      font-size: 0.8rem;
+      color: var(--rx-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  a.rx-more {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding-left: 0.75rem;
+    font-family: var(--codeFont);
+    font-size: 0.8rem;
+    color: var(--rx-muted);
+
+    &:hover {
+      color: var(--rx-ink);
+    }
+  }
+}
+
+// ---- tags: "[a, b]" -------------------------------------------------------------------
+.page[data-frame="radio"] {
+  .rx-tags {
+    font-family: var(--codeFont);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .rx-br {
+    color: var(--rx-dim);
+  }
+
+  a.rx-tag {
+    color: var(--rx-muted);
+
+    &:hover {
+      color: var(--rx-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--rx-underline);
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+// ---- inner pages -----------------------------------------------------------------------
+.page[data-frame="radio"] .rx-page {
+  line-height: 1.7;
+
+  h1.rx-title {
+    font-family: var(--headerFont);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--rx-ink);
+    margin: 0 0 0.5rem;
+  }
+
+  .rx-meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-family: var(--codeFont);
+    font-size: 1rem;
+    color: var(--rx-muted);
+    margin-bottom: 2rem;
+  }
+
+  article {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--rx-text);
+
+    p,
+    li {
+      line-height: 1.7;
+      color: var(--rx-text);
+    }
+
+    p {
+      margin: 0 0 1.5rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--headerFont);
+      color: var(--rx-ink);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+
+      &::before {
+        content: "# ";
+        color: var(--rx-marker);
+        font-weight: 400;
+      }
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin: 2.5rem 0 1rem;
+    }
+    h2 {
+      font-size: 1.4rem;
+      margin: 2.5rem 0 1rem;
+    }
+    h3 {
+      font-size: 1.15rem;
+      margin: 2rem 0 0.75rem;
+    }
+    h4 {
+      font-size: 1rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    a,
+    a.internal {
+      color: var(--rx-accent);
+      text-decoration: underline;
+      text-decoration-color: var(--rx-underline);
+      text-underline-offset: 3px;
+
+      &:hover {
+        color: var(--rx-accent-hover);
+      }
+    }
+
+    ul,
+    ol {
+      margin: 0 0 1.5rem;
+      padding-left: 1.5rem;
+    }
+    ul li {
+      list-style-type: disc;
+      margin-bottom: 0.5rem;
+    }
+    ol li {
+      list-style-type: decimal;
+      margin-bottom: 0.5rem;
+    }
+
+    blockquote {
+      border-left: 3px solid var(--rx-quote);
+      padding-left: 1rem;
+      margin: 1.5rem 0;
+      font-style: italic;
+      color: var(--rx-soft);
+    }
+
+    :not(pre) > code {
+      font-family: var(--codeFont);
+      font-size: 0.85em;
+      background-color: var(--rx-code-bg);
+      color: var(--rx-code-fg);
+      padding: 0.2em 0.4em;
+      border-radius: 0.25rem;
+    }
+
+    pre {
+      font-family: var(--codeFont);
+      border-radius: 0.5rem;
+      margin: 1.5rem 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.25rem;
+      margin: 1rem 0;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--rx-rule);
+      margin: 2rem 0;
+    }
+
+    table th,
+    table td {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--rx-rule);
+      text-align: left;
+    }
+  }
+
+  // /notes/, /posts/, /tags/x listings use the same rows as the home page
+  .page-listing {
+    > p {
+      display: none;
+    }
+
+    ul.section-ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    li.section-li {
+      margin: 0;
+      border-left: 1px solid var(--rx-rule);
+      padding: 0.25rem 0 0.25rem 0.75rem;
+      transition: border-color 0.2s;
+
+      &:hover {
+        border-left-color: var(--rx-hover-bar);
+      }
+    }
+
+    .section {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+
+      h3 {
+        margin: 0;
+        font-family: var(--bodyFont);
+        font-size: inherit;
+        font-weight: 400;
+        letter-spacing: inherit;
+      }
+
+      .desc {
+        order: 1;
+      }
+      .desc a {
+        color: var(--rx-text);
+      }
+
+      ul.tags {
+        order: 2;
+        display: flex;
+        gap: 0;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-family: var(--codeFont);
+        font-size: 0.8rem;
+        white-space: pre;
+
+        &:not(:empty)::before {
+          content: "[";
+          color: var(--rx-dim);
+        }
+        &:not(:empty)::after {
+          content: "]";
+          color: var(--rx-dim);
+        }
+        li {
+          margin: 0;
+          line-height: 1.7;
+        }
+        li:not(:last-child)::after {
+          content: ",\00a0";
+          color: var(--rx-dim);
+        }
+        a.tag-link {
+          color: var(--rx-muted);
+
+          &::before {
+            content: none;
+          }
+        }
+      }
+
+      .meta {
+        order: 3;
+        margin: 0 0 0 auto;
+        font-family: var(--codeFont);
+        font-size: 0.8rem;
+        color: var(--rx-muted);
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+// ---- footer -----------------------------------------------------------------------------
+.page[data-frame="radio"] footer.rx-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 4rem 0 0;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--rx-rule);
+  font-family: var(--codeFont);
+  font-size: 0.8rem;
+  color: var(--rx-muted);
+
+  p {
+    margin: 0;
+    color: var(--rx-muted);
+  }
+
+  .rx-73 {
+    color: var(--rx-accent);
+  }
+
+  ul {
+    display: flex;
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    color: var(--rx-muted);
+
+    &:hover {
+      color: var(--rx-ink);
+    }
+  }
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.external-icon {
+  display: none;
+}
+
+// thin rule under the date/tags line of a note or post
+.page[data-frame="radio"] .rx-page .rx-meta {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rx-rule);
+}

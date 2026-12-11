@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
 configuration:
-  pageTitle: Quartz 5
+  pageTitle: Base - Journal
   pageTitleSuffix: ""
   enableSPA: true
-  enablePopovers: true
+  enablePopovers: false
   analytics:
     provider: plausible
   locale: en-US
@@ -13,42 +13,40 @@ configuration:
     - templates
     - .obsidian
   theme:
-    fontOrigin: googleFonts
+    fontOrigin: local
     cdnCaching: true
     typography:
-      header: Schibsted Grotesk
-      body: Source Sans Pro
+      header: IBM Plex Mono
+      body: IBM Plex Mono
       code: IBM Plex Mono
     colors:
       lightMode:
-        light: "#faf8f8"
-        lightgray: "#e5e5e5"
-        gray: "#b8b8b8"
-        darkgray: "#4e4e4e"
-        dark: "#2b2b2b"
-        secondary: "#284b63"
-        tertiary: "#84a59d"
-        highlight: rgba(143, 159, 169, 0.15)
-        textHighlight: "#fff23688"
+        light: "#ffffff"
+        lightgray: "#e1e6ec"
+        gray: "#66707a"
+        darkgray: "#1b1f24"
+        dark: "#0b0d10"
+        secondary: "#4b5563"
+        tertiary: "#1b1f24"
+        highlight: rgba(17, 24, 39, 0.08)
+        textHighlight: "#e5e7eb"
       darkMode:
-        light: "#161618"
-        lightgray: "#393639"
-        gray: "#646464"
-        darkgray: "#d4d4d4"
-        dark: "#ebebec"
-        secondary: "#7b97aa"
-        tertiary: "#84a59d"
-        highlight: rgba(143, 159, 169, 0.15)
-        textHighlight: "#b3aa0288"
+        light: "#0f141a"
+        lightgray: "#26303c"
+        gray: "#8b95a3"
+        darkgray: "#d9dee5"
+        dark: "#f3f5f8"
+        secondary: "#c3c9d1"
+        tertiary: "#e6e9ee"
+        highlight: rgba(230, 233, 238, 0.12)
+        textHighlight: "#4b556388"
 plugins:
   - source: "@quartz-community/created-modified-date"
     enabled: true
     options:
-      defaultDateType: modified
+      defaultDateType: created
       priority:
         - frontmatter
-        - git
-        - filesystem
     order: 10
   - source: "@quartz-community/syntax-highlighting"
     enabled: true
@@ -100,6 +98,17 @@ plugins:
     order: 92
   - source: "@quartz-community/quartz-fonts"
     enabled: true
+    options:
+      header:
+        name: IBM Plex Mono
+        weights: [400, 600, 700]
+      body:
+        name: IBM Plex Mono
+        weights: [400, 600, 700]
+        includeItalic: true
+      code:
+        name: IBM Plex Mono
+        weights: [400, 600]
   - source: "@quartz-themes/core"
     enabled: false
     options:
@@ -181,7 +190,7 @@ plugins:
       position: beforeBody
       priority: 20
   - source: "@quartz-community/tag-list"
-    enabled: false
+    enabled: true
     layout:
       position: beforeBody
       priority: 30
@@ -191,7 +200,7 @@ plugins:
       position: left
       priority: 10
   - source: "@quartz-community/darkmode"
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 30
@@ -220,8 +229,8 @@ plugins:
     enabled: true
     options:
       links:
-        GitHub: https://github.com/jackyzha0/quartz
-        Discord Community: https://discord.gg/cRFFHYye7t
+        GitHub: https://github.com/henryw03
+        Built with Quartz: https://quartz.jzhao.xyz
     layout:
       position: footer
       priority: 50
@@ -264,20 +273,41 @@ layout:
       gap: 0.5rem
   byPageType:
     "404":
+      template: radio
       positions:
         beforeBody: []
         left: []
         right: []
-    content: {}
+    # content, folder and tag pages use the "radio" frame (quartz/components/frames/RadioFrame.tsx):
+    # one column, own header, no sidebars. The positions below stop the sidebar plugins
+    # (explorer, graph, search, ...) from being loaded on those pages.
+    content:
+      template: radio
+      positions:
+        header: []
+        beforeBody: []
+        afterBody: []
+        left: []
+        right: []
     folder:
+      template: radio
       exclude:
         - reader-mode
       positions:
+        header: []
+        beforeBody: []
+        afterBody: []
+        left: []
         right: []
     tag:
+      template: radio
       exclude:
         - reader-mode
       positions:
+        header: []
+        beforeBody: []
+        afterBody: []
+        left: []
         right: []
     canvas: {}
     bases: {}
