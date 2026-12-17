@@ -206,7 +206,7 @@ export const RadioFrame: PageFrame = {
             </a>
             {callsign && (
               <a href="/radio" class="rx-callsign">
-                {callsign}
+                Radio Callsign: {callsign}
               </a>
             )}
           </span>
