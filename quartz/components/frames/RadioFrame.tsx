@@ -1,6 +1,8 @@
 import { PageFrame, PageFrameProps } from "./types"
 import { htmlToJsx } from "../../util/jsx"
 import { FilePath } from "../../util/path"
+import fs from "fs"
+import path from "path"
 
 /**
  * "radio" frame: a single-column, monospace layout with a receiver-style theme.
@@ -21,6 +23,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DEFAULT_SECTIONS = [
   { folder: "notes", limit: 5 },
   { folder: "posts", limit: 10 },
+  { folder: "projects", limit: 5 },
 ]
 
 const FOOTER_LINKS: [string, string][] = [
@@ -51,6 +54,117 @@ function tagsOf(fm: Meta | undefined): string[] {
   if (Array.isArray(t)) return t.map(String)
   if (typeof t === "string") return t.split(",").map((s) => s.trim()).filter(Boolean)
   return []
+}
+
+// ---- projects: progress = checked tasks / all tasks -----------------------------------------
+// The checklist is read from the project's markdown file (build time, Node). Only items after a
+// "# tasks" heading are counted if that heading exists, otherwise every "- [ ]" / "- [x]" item.
+// Frontmatter `progress: 0-100` overrides the computed value.
+
+type Progress = { pct: number; done: number; total: number }
+
+function readProgress(fm: Meta | undefined, filePath: unknown): Progress {
+  let done = 0
+  let total = 0
+  try {
+    let text = fs.readFileSync(path.resolve(String(filePath)), "utf8").replace(/\r\n/g, "\n")
+    text = text.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/```[\s\S]*?```/g, "")
+    const m = text.match(/^#{1,6}[ \t]+tasks[ \t]*$/im)
+    if (m && m.index !== undefined) text = text.slice(m.index + m[0].length)
+    for (const line of text.matchAll(/^[ \t]*[-*+][ \t]+\[( |x|X)\]/gm)) {
+      total++
+      if (line[1] !== " ") done++
+    }
+  } catch {
+    // unreadable file: no tasks
+  }
+  let pct = total > 0 ? Math.round((done / total) * 100) : 0
+  if (fm?.progress !== undefined && fm.progress !== null) {
+    const n = Number(String(fm.progress).replace("%", ""))
+    if (Number.isFinite(n)) pct = Math.max(0, Math.min(100, Math.round(n)))
+  }
+  return { pct, done, total }
+}
+
+/** chunky block bar: [██████░░░░] 60%  (cells are CSS blocks, so filled and empty are identical in size) */
+function Bar({ pct, cells, small }: { pct: number; cells: number; small?: boolean }) {
+  let f = Math.round((pct / 100) * cells)
+  if (pct > 0 && f === 0) f = 1
+  if (pct < 100 && f === cells) f = cells - 1
+  return (
+    <span
+      class={"rx-bar" + (small ? " rx-bar-sm" : "")}
+      role="img"
+      aria-label={"progress " + pct + "%"}
+      style={"--n:" + cells + ";--f:" + f}
+    >
+      <span class="rx-br">[</span>
+      <span class="rx-cells" aria-hidden="true">
+        {Array.from({ length: cells }, (_, i) => (
+          <i class={i < f ? "on" : ""} style={"--i:" + i} />
+        ))}
+        {f < cells && <b class="rx-cursor" />}
+      </span>
+      <span class="rx-br">]</span>
+      <span class="rx-pct">{pct}%</span>
+    </span>
+  )
+}
+
+function StatusTag({ status }: { status: string }) {
+  if (!status) return null
+  return (
+    <span class="rx-tags">
+      <span class="rx-br">[</span>
+      <span class="rx-state">{status}</span>
+      <span class="rx-br">]</span>
+    </span>
+  )
+}
+
+function projectRows(allFiles: any[], limit?: number) {
+  return allFiles
+    .filter((f) => {
+      const s = f.slug as string
+      return s.startsWith("projects/") && !s.endsWith("/index") && f.frontmatter?.title
+    })
+    .map((f) => ({
+      slug: f.slug as string,
+      title: String(f.frontmatter.title),
+      status: f.frontmatter.status ? String(f.frontmatter.status) : "",
+      date: parseDate(f.frontmatter.date),
+      prog: readProgress(f.frontmatter, f.filePath),
+    }))
+    .sort((a, b) => (b.date?.sort ?? 0) - (a.date?.sort ?? 0))
+    .slice(0, limit ?? 100)
+}
+
+/** list rows show no bar: "archived" (status: archived), "completed" (100%), otherwise "55%" */
+function listLabel(status: string, pct: number): string {
+  if (status.trim().toLowerCase() === "archived") return "archived"
+  return pct >= 100 ? "completed" : pct + "%"
+}
+
+function ProjectList({ items }: { items: ReturnType<typeof projectRows> }) {
+  return (
+    <ul class="rx-entries rx-projects">
+      {items.map((p) => (
+        <li>
+          <div>
+            <a href={"/" + p.slug} class="rx-entry-title internal">
+              {p.title}
+            </a>{" "}
+            <StatusTag status={p.status} />
+          </div>
+          <span class="rx-entry-date">{listLabel(p.status, p.prog.pct)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function normSlug(s: string): string {
+  return s.replace(/#.*$/, "").replace(/\/index$/, "").replace(/^index$/, "")
 }
 
 function Tags({ tags }: { tags: string[] }) {
@@ -90,7 +204,11 @@ export const RadioFrame: PageFrame = {
             <a href="/" class="rx-name">
               {name}
             </a>
-            {callsign && <span class="rx-callsign">{callsign}</span>}
+            {callsign && (
+              <a href="/radio" class="rx-callsign">
+                {callsign}
+              </a>
+            )}
           </span>
           <span class="rx-path">{crumb}</span>
         </div>
@@ -110,6 +228,26 @@ export const RadioFrame: PageFrame = {
         : DEFAULT_SECTIONS
 
       const lists = sections.map(({ folder, limit }) => {
+        if (folder === "projects") {
+          const rows = projectRows(allFiles, limit ?? 10)
+          if (rows.length === 0) return null
+          return (
+            <section class="rx-block">
+              <div class="rx-block-head">
+                <h2>
+                  <span class="rx-marker">#</span> projects
+                </h2>
+                <a class="rx-block-link" href="/projects/">
+                  ~/projects
+                </a>
+              </div>
+              <ProjectList items={rows} />
+              <a href="/projects/" class="rx-more">
+                all projects &rarr;
+              </a>
+            </section>
+          )
+        }
         const items = allFiles
           .filter((f) => {
             const s = f.slug as string
@@ -187,16 +325,74 @@ export const RadioFrame: PageFrame = {
       const title = fm.title ?? slug.replace(/\/index$/, "").split("/").pop()
       const date = parseDate(fm.date)
       const tags = tagsOf(fm)
+      const isProject = slug.startsWith("projects/") && !slug.endsWith("/index") && !!fm.status
+      const prog = isProject ? readProgress(fm, fileData.filePath) : undefined
+      const isProjectsIndex = slug === "projects/index"
+      const backlinks = allFiles
+        .filter(
+          (f) =>
+            f.slug !== fileData.slug &&
+            slug !== "404" &&
+            ((f as any).links ?? []).some((l: string) => normSlug(String(l)) === normSlug(slug)),
+        )
+        .map((f) => ({
+          slug: f.slug as string,
+          title: String(f.frontmatter?.title ?? f.slug),
+          date: parseDate((f.frontmatter as Meta | undefined)?.date),
+        }))
       main = (
         <div class="rx-page">
           <h1 class="rx-title">{title}</h1>
+          {isProject && prog && (
+            <div class="rx-progress">
+              {prog.pct < 100 && <Bar pct={prog.pct} cells={20} />}
+              <span class="rx-state-line">
+                {prog.pct >= 100 && <span class="rx-state">completed</span>}
+                <span class="rx-state">{String(fm.status)}</span>
+                {prog.total > 0 && (
+                  <span class="rx-count">
+                    {prog.done}/{prog.total} tasks
+                  </span>
+                )}
+              </span>
+            </div>
+          )}
           {(date || tags.length > 0) && (
             <div class="rx-meta">
               {date && <span>{date.label}</span>}
               <Tags tags={tags} />
             </div>
           )}
-          <Content {...componentData} />
+          {isProjectsIndex ? (
+            <div class="rx-extra">
+              <ProjectList items={projectRows(allFiles)} />
+            </div>
+          ) : (
+            <Content {...componentData} />
+          )}
+          {backlinks.length > 0 && (
+            <div class="rx-extra rx-linked">
+              <section class="rx-block">
+                <div class="rx-block-head">
+                  <h2>
+                    <span class="rx-marker">#</span> linked from
+                  </h2>
+                </div>
+                <ul class="rx-entries">
+                  {backlinks.map((b) => (
+                    <li>
+                      <div>
+                        <a href={"/" + b.slug} class="rx-entry-title internal">
+                          {b.title}
+                        </a>
+                      </div>
+                      {b.date && <span class="rx-entry-date">{b.date.label}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          )}
         </div>
       )
     }
