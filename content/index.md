@@ -8,10 +8,9 @@ links:
   mastodon: "#"
 
 now:
-  - label: placeholder 1
-    text: lorem ipsum dolor sit amet
-    url: "#"
-  - label: placeholder 2
-    text: consectetur adipiscing elit
+  - label: amateur radio
+    text: Technician license holder, callsign KM7IYK
+  - label: interests
+    text: satellite communication, signal processing, and data systems
 ---
 我是Henry
