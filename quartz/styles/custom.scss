@@ -149,7 +149,6 @@ html:root {
     font-family: var(--codeFont);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--rx-tag-fg);
     border: 1px solid var(--rx-tag-border);
     border-radius: 999px;
@@ -839,4 +838,20 @@ html[saved-theme="dark"] .page[data-frame="radio"] {
 .page[data-frame="radio"] .rx-page article li:has(> input[type="checkbox"]:checked) {
   text-decoration: none;
   color: var(--rx-text);
+}
+
+// ---- images page gallery ----------------------------------------------------------------
+.img-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 1.5rem;
+
+  img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 4px;
+    margin: 0;
+  }
 }

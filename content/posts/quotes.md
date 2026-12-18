@@ -1,6 +1,6 @@
 
 ---
-title: Quotes
+title: quotes
 date: 2026-12-12
 tags: [reflection]
 ---

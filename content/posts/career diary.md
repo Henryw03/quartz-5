@@ -1,5 +1,5 @@
 ---
-title: Career Diary
+title: career diary
 date: 2026-12-10
 tags: [reflection]
 ---

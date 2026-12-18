@@ -27,7 +27,7 @@ const DEFAULT_SECTIONS = [
 ]
 
 const FOOTER_LINKS: [string, string][] = [
-  ["GitHub", "https://github.com/henryw03"],
+  ["images", "/images"],
   ["Built with Quartz", "https://quartz.jzhao.xyz"],
 ]
 
@@ -206,7 +206,7 @@ export const RadioFrame: PageFrame = {
             </a>
             {callsign && (
               <a href="/radio" class="rx-callsign">
-                Radio Callsign: {callsign}
+                {callsign}
               </a>
             )}
           </span>

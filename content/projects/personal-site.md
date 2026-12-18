@@ -1,5 +1,5 @@
 ---
-title: Personal WebPage
+title: personal webpage
 status: ongoing
 date: 2026-12-11
 ---
@@ -25,4 +25,4 @@ Fixed dns issue with github page in cloudflare dns records
 - [ ] /radio page
 - [ ] callsign linkage
 - [ ] custom favicon
-
+- [x] images page
